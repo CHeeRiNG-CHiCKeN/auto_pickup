@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>CallBus</title>
+</head>
+<h1>예약 확인</h1>
+    <body>
+    <ul>
+        <li>예약자 성함: <span id="name"></span></li>
+        <li>전화번호: <span id="phone"></span></li>
+        <li>비상 연락망: <span id="emergency"></span></li>
+        <li>탑승인원: <span id="count"></span></li>
+    </ul>
+    <script>
+        document.getElementById("name").textContent = sessionStorage.getItem("name") || "없음";
+        document.getElementById("phone").textContent = sessionStorage.getItem("phone") || "없음";
+        document.getElementById("emergency").textContent = sessionStorage.getItem("emergency") || "없음";
+        document.getElementById("count").textContent = sessionStorage.getItem("count") || "없음";
+    </script>
+
+
+</body>
+<li><a href="">다음</a></li>
+</html>
