@@ -88,7 +88,7 @@ def location():
 
 @app.get("/호출날짜및시간")
 def time():
-    path = Path(__file__).parent / "statics" / "time.html" 
+    path = Path(__file__).parent / "statics" / "reservation_3.html" 
     html_content = path.read_text(encoding = "utf-8")
     return HTMLResponse(content = html_content, status_code = 200)
 
