@@ -140,6 +140,10 @@
 </head>
 
 <body>
+  <form   id="timeForm"
+          method='post' 
+          action='/호출위치선택'
+          enctype='application/x-www-form-urlencoded'>
   <div class="container">
     <h1>위치 및 시간 설정</h1>
 
@@ -160,7 +164,7 @@
     <!-- 날짜 선택 -->
     <div class="input-group">
       <label for="date">날짜 선택</label>
-      <input type="date" id="date" name="date">
+      <input type="date" name="date" id="date">
     </div>
 
     <!-- 차량 호출 시간 (날짜 선택 후 나타남) -->
@@ -177,16 +181,30 @@
 
       <!-- 예약자가 선택한 날짜가 오늘 날짜가 아닐 경우 타임피커 표시 -->
       <input type="time" id="timePicker" style="display:none;">
-
+      <input type="hidden" name="user_id" id="user_id">
       <input type="hidden" id="selected_time_minutes" value="">
+      <!-- 서버로 보낼 최종 도착시간 -->
+      <input type="hidden" name="arrival_time" id="arrival_time">
     </div>
 
     <!-- 다음 버튼 -->
-    <button class="btn-next" onclick="goNext()">다음</button>
+    <button type="submit" class="btn-next" onclick="return goNext()">다음</button>
   </div>
 
   <!-- JS -->
   <script>
+    // user_id
+    const params  = new URLSearchParams(window.location.search);
+    const userId  = params.get("user_id");
+
+    if (userId) {
+      document.getElementById("user_id").value = userId;
+    } else {
+      alert("예약자 정보가 없습니다. 처음부터 다시 진행해주세요.");
+      window.location.href = "/호출예약";
+    }
+
+
     // 한국 시간 기준으로 날짜 보정
     const today = new Date();
     today.setHours(today.getHours() + 9); // UTC → KST 변환
@@ -203,6 +221,8 @@
     const buttonGroup = document.getElementById("buttonGroup");
     const timePicker = document.getElementById("timePicker");
 
+    const finalTimeInput = document.getElementById("finalTime");
+    
     // 날짜 선택 시
     dateInput.addEventListener("change", () => {
       const selectedDate = new Date(dateInput.value);
@@ -239,22 +259,45 @@
       // 필수 입력 항목 확인 및 안내
       if (!date) {
         alert("날짜를 선택해주세요.");
-        return;
+        return false;
       }
 
       if (timeButtonsVisible && !selectedTime) {
         alert("차량 도착 시간을 선택해주세요.");
-        return;
+        return false;
       }
 
       if (!timeButtonsVisible && !dialTime) {
         alert("차량 도착 시간을 입력해주세요.");
-        return;
+        return false;
+      }
+      
+      const arrivalHidden = document.getElementById("arrival_time");
+
+      if (timeButtonsVisible) {
+        // 오늘 날짜 + 버튼 선택: 현재 시각 기준 n분 뒤 계산
+        const minutes = parseInt(selectedTime, 10);
+
+        const now = new Date(); // 클라이언트 현재 시각
+        const arrival = new Date(now.getTime() + minutes * 60000);
+
+        const hh = String(arrival.getHours()).padStart(2, "0");
+        const mm = String(arrival.getMinutes()).padStart(2, "0");
+
+        arrivalHidden.value = `${hh}:${mm}`; // 예: "14:35"
+      } else {
+        // 오늘이 아닌 날짜: 타임피커에서 고른 시간 그대로
+        arrivalHidden.value = dialTime; // 예: "09:20"
       }
 
+      // 여기까지 왔으면 검증 통과 + hidden 값 세팅 완료 → 폼 전송 허용
+      // (return true 하면 기본 submit 동작 실행됨)
+      return true;
+
       // 호출 예약_page3로 이동
-      window.location.href = "호출날짜및시간";
+      // window.location.href = "/경로및소요시간";
     }
   </script>
+  </form>
 </body>
 </html>

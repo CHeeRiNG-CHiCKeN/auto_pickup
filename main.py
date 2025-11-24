@@ -1,8 +1,8 @@
-from fastapi import FastAPI, Form, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Form, WebSocket, WebSocketDisconnect
 from fastapi.responses import HTMLResponse
 from pathlib import Path
 import os, yaml
-
+from typing import Optional
 
 app = FastAPI()
 BASE_DIR = Path(__file__).parent
@@ -21,72 +21,116 @@ def reservation():
 @app.post("/호출예약")
 async def post_reservation(
     name: str = Form(...),
-    phone: str = Form(...),
-    emergency: str = Form(...),
+    phone: int = Form(...),
     user_id: str = Form(...),
-    passengers: int = Form(...)
+    emergency: int = Form(...),
+    passengers: int = Form(...),
+    assist: bool = Form(False)
 ):
-    # 새로 받은 예약 데이터
+
+
     new_data = {
-        user_id: {   # id를 key로 사용
+        user_id: {
             "name": name,
             "phone": phone,
             "emergency": emergency,
-            "passengers": passengers
+            "passengers": passengers, 
+            "assist": assist
         }
     }
 
-    file_path = BASE_DIR / "reservation.yml"
+    file_path = BASE_DIR / "userinfo.yml"
 
-    # 기존 YAML 불러오기
     if file_path.exists():
         with file_path.open("r", encoding="utf-8") as f:
             existing = yaml.safe_load(f) or {}
-        name_value = existing.get(user_id, {}).get("name")
-        phone_value = existing.get(user_id, {}).get("phone")
     else:
         existing = {}
 
-    # ID 확인 ()
-    if user_id not in existing:       
+    if user_id not in existing:
         return HTMLResponse("""
-                                <script>
-                                    alert("등록되지 않은 ID입니다");
-                                    window.location.href = "/호출예약";  // ← 완료 후 다시 폼 페이지로 이동
-                                </script>
-                            """)
-    elif (user_id in existing) and (name == 'empty') and (phone == 'empty'):
-        existing.update(new_data)
+            <script>
+              alert("등록되지 않은 ID입니다");  
+              location.href="/호출예약";
+            </script>
+        """)
 
+    # 안전하게 현재 등록된 값 꺼내기
+    name_value = existing.get(user_id, {}).get("name")
+    phone_value = existing.get(user_id, {}).get("phone")
+
+    if (user_id in existing) & (name_value == 'empty' and phone_value == 'empty'):
+        existing.update(new_data)
         with file_path.open("w", encoding="utf-8") as f:
             yaml.dump(existing, f, allow_unicode=True, sort_keys=False)
- 
-        return HTMLResponse("""
-                                <script>
-                                    alert("예약이 저장되었습니다");
-                                    window.location.href = "/호출예약";  // ← 완료 후 다시 폼 페이지로 이동
-                                </script>
-                            """)
-    elif (user_id in existing) and (phone == phone_value) and (name == name_value):
-        existing.update(new_data)
+        return HTMLResponse(f"""
+            <script>
+              alert("정보 업데이트 성공!");
+              location.href="/호출예약";   
+              window.location.href = '/호출위치선택?user_id={user_id}';  
+            </script>
+        """)
 
+    elif (user_id in existing) & (name_value == name and phone_value == phone):
+        existing.update(new_data)
         with file_path.open("w", encoding="utf-8") as f:
             yaml.dump(existing, f, allow_unicode=True, sort_keys=False)
+        return HTMLResponse(f"""
+            <script>
+              alert("본인인증 완료!");
+              location.href="/호출예약"; 
+              window.location.href = "/호출위치선택?user_id={user_id}";
+            </script>
+        """)
 
-        return HTMLResponse("""
-                                <script>
-                                    alert("정보가 업데이트 되었습니다");
-                                    window.location.href = "/호출예약";  // ← 완료 후 다시 폼 페이지로 이동
-                                </script>
-                            """)
+    return HTMLResponse("""
+        <script>
+          alert("예약자 정보가 일치하지 않습니다");
+          location.href="/호출예약";
+        </script>
+    """)
 
 @app.get("/호출위치선택")
 def location():
     path = Path(__file__).parent / "statics" / "reservation_2.html" 
     html_content = path.read_text(encoding = "utf-8")
     return HTMLResponse(content = html_content, status_code = 200)
+@app.post("/호출위치선택")
+async def post_LocationTime(
+    user_id: str = Form(...), 
+    date: str = Form(...), 
+    arrival_time: str = Form(...)
+):
+    print(f"날짜: {date}")
+    print(f"시간: {arrival_time}")
 
-@app.get("/호출날짜및시간")
+    new_data = {
+        user_id: {
+            "date": date, 
+            "time": arrival_time
+        }
+    }
+
+    file_path = BASE_DIR / "reservation.yml"
+
+    if file_path.exists():
+        with file_path.open("r", encoding="utf-8") as f:
+            existing = yaml.safe_load(f) or {}
+    else:
+        existing = {}
+
+    existing.update(new_data)
+    with file_path.open("w", encoding="utf-8") as f:
+        yaml.dump(existing, f, allow_unicode=True, sort_keys=False)
+
+    return HTMLResponse("""
+        <script>
+          alert("날짜와 시간이 저장되었습니다!");
+          window.location.href = "/경로및소요시간";  // 다음 페이지로
+        </script>
+    """)
+
+@app.get("/경로및소요시간")
 def time():
     path = Path(__file__).parent / "statics" / "reservation_3.html" 
     html_content = path.read_text(encoding = "utf-8")
@@ -95,13 +139,66 @@ def time():
 
 @app.get("/예약확인")
 def check():
-    path = Path(__file__).parent / "statics" / "check.html" 
+    path = Path(__file__).parent / "statics" / "check_number.html" 
     html_content = path.read_text(encoding = "utf-8")
     return HTMLResponse(content = html_content, status_code = 200)
+@app.post("/예약확인")
+async def post_reservation(
+    checkcode: str = Form(...)
+):
+    file_path = BASE_DIR / "reservation.yml"
 
-@app.get("/음성안내모드")
-def voicemode():
-    return "hello"
+    if file_path.exists():
+        with file_path.open("r", encoding="utf-8") as f:
+            existing = yaml.safe_load(f) or {}
+    else:
+        existing = {}
+
+    name_value = existing.get(checkcode, {}).get("name")
+    phone_value = existing.get(checkcode, {}).get("phone")
+
+    if (checkcode in existing) and name_value != 'empty' and phone_value != 'empty':
+        return HTMLResponse(f"""
+            <script>
+            alert("식별번호가 확인되었습니다!");
+            window.location.href = "/예약정보확인?code={checkcode}";
+            </script>
+        """)
+    return HTMLResponse("""
+            <script>
+            alert("옳바르지 않은 식별번호입니다. \\n식별번호를 다시 확인해주세요.");
+            window.location.href= "/예약확인";
+            </script>
+        """)
+
+        
+
+    
+
+@app.get("/예약정보확인")
+def check():
+    path = Path(__file__).parent / "statics" / "check_reservation.html" 
+    html_content = path.read_text(encoding = "utf-8")
+    return HTMLResponse(content = html_content, status_code = 200)
+# '예약확인'에서 받은 식별번호 => reservation.yml에 해당하는 밸류값
+@app.get("/api/reservation")
+def get_reservation(code: str):
+    """
+    ?code=식별번호 로 요청하면 해당 예약 정보를 JSON으로 반환
+    """
+    file_path = BASE_DIR / "reservation.yml"
+
+    if file_path.exists():
+        with file_path.open("r", encoding="utf-8") as f:
+            existing = yaml.safe_load(f) or {}
+    else:
+        existing = {}
+
+    if code not in existing:
+        raise HTTPException(status_code=404, detail="예약을 찾을 수 없습니다.")
+
+    return existing[code]
+
 
 @app.websocket("/ws/vehicle/{vehicle_id}")
 async def vehicle_socket(websocket: WebSocket, vehicle_id: str):
