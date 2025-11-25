@@ -146,7 +146,13 @@
           enctype='application/x-www-form-urlencoded'>
   <div class="container">
     <h1>위치 및 시간 설정</h1>
-
+    <!-- 출발점과 도착점 지정
+    1번 정류장(두 집 영영) : (3.32, 10.3)
+    2번 정류장(시장) : (22.8, 16.5)
+    3번 정류장(삼거리맞은편) : (49.1, 9.11)
+    4번 정류장(가장멂 ㅡㅡ) : (37.4, 38.6)
+    삼거리 노드 : (28.2, 36.0)
+    5번 정류장(고ㅋ) : (3.44, 33.7) -->
     <div class="map-box">지도 내 위치 선택</div>
 
     <!-- 가장 최근 이용 내역 표시란 -->
@@ -199,9 +205,6 @@
 
     if (userId) {
       document.getElementById("user_id").value = userId;
-    } else {
-      alert("예약자 정보가 없습니다. 처음부터 다시 진행해주세요.");
-      window.location.href = "/호출예약";
     }
 
 
