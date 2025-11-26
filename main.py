@@ -177,15 +177,6 @@ async def post_reservation(
 
 @app.get("/예약정보확인")
 def check():
-    path = Path(__file__).parent / "statics" / "check_reservation.html" 
-    html_content = path.read_text(encoding = "utf-8")
-    return HTMLResponse(content = html_content, status_code = 200)
-# '예약확인'에서 받은 식별번호 => reservation.yml에 해당하는 밸류값
-@app.get("/api/reservation")
-async def get_reservation(code: str):
-    """
-    ?code=식별번호 로 요청하면 해당 예약 정보를 JSON으로 반환
-    """
     file_path = BASE_DIR / "reservation.yml"
 
     if file_path.exists():
@@ -194,27 +185,22 @@ async def get_reservation(code: str):
     else:
         existing = {}
 
-    if code not in existing:
-        raise HTTPException(status_code=404, detail="예약을 찾을 수 없습니다.")
+    name_value = existing.get(checkcode, {}).get("name")
+    phone_value = existing.get(checkcode, {}).get("phone")
 
-    return existing[code]
-
-
-@app.websocket("/ws/vehicle/{vehicle_id}")
-async def vehicle_socket(websocket: WebSocket, vehicle_id: str):
-    # 연결 수락
-    await websocket.accept()
-    print(f"차량 {vehicle_id} 연결됨")
-
-    try:
-        # 연결 유지 중 계속 메시지 주고받기
-        while True:
-            msg = await websocket.receive_text()  # 클라이언트 -> 서버
-            print(f"[{vehicle_id}] 수신: {msg}")
-            await websocket.send_text(f"서버 응답: {msg}")  # 서버 -> 클라이언트
-
-    except WebSocketDisconnect:
-        # 연결 끊김 감지
-        print(f"차량 {vehicle_id} 연결 종료")
-
-
+    if (checkcode in existing) and name_value != 'empty' and phone_value != 'empty':
+        return HTMLResponse(f"""
+            <script>
+            alert("식별번호가 확인되었습니다!");
+            window.location.href = "/예약정보확인?code={checkcode}";
+            </script>
+        """)
+    return HTMLResponse("""
+            <script>
+            alert("옳바르지 않은 식별번호입니다. \\n식별번호를 다시 확인해주세요.");
+            window.location.href= "/예약확인";
+            </script>
+        """)
+    path = Path(__file__).parent / "statics" / "check_reservation.html" 
+    html_content = path.read_text(encoding = "utf-8")
+    return HTMLResponse(content = html_content, status_code = 200)
