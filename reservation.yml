@@ -6,6 +6,6 @@ sample:
   assist: 0
 N-30:
   start: a
-  end: e
-  date: '2025-11-26'
-  time: '15:43'
+  end: b
+  date: '2025-11-29'
+  time: '19:19'

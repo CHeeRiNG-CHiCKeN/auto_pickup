@@ -9,7 +9,7 @@ N-30:
   phone: 1234
   emergency: 1234
   passengers: 1
-  assist: false
+  assist: true
 N-44:
   name: 정혜원
   phone: 1234
