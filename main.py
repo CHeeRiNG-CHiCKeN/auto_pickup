@@ -182,7 +182,7 @@ def check():
     return HTMLResponse(content = html_content, status_code = 200)
 # '예약확인'에서 받은 식별번호 => reservation.yml에 해당하는 밸류값
 @app.get("/api/reservation")
-def get_reservation(code: str):
+async def get_reservation(code: str):
     """
     ?code=식별번호 로 요청하면 해당 예약 정보를 JSON으로 반환
     """
