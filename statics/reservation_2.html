@@ -31,17 +31,83 @@
 
     .map-box {
       width: 100%;
-      height: 220px;
       background-color: #f0f0f0;
       border: 2px solid #ffc107;
       border-radius: 15px;
+      box-sizing: border-box;
+      padding: 20px;
+      margin-bottom: 30px;
+    
+    }
+
+    .map-header {
+      width: 100%;
       display: flex;
-      justify-content: center;
-      align-items: center;
-      color: #555;
-      font-size: 1.5rem;
+      justify-content: space-between;
+      font-size: 1.4rem;
       font-weight: bold;
-      margin-bottom: 25px;
+      color: #333;
+    }
+    
+    .map-header span {
+      flex: 1;
+      text-align: center;
+    }
+    
+    .map-columns {
+      width: 100%;
+      display: flex;
+      gap: 12px;
+    }
+    
+    .map-column {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .map-column button {
+      padding: 14px 0;
+      font-size: 1.2rem;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      background-color: #e9ecef;
+      color: #333;
+      font-weight: bold;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+    
+    .map-column button.selected {
+      background-color: #e0a800;
+      color: #fff;
+      transform: scale(1.02);
+    }
+
+    .map-button-group {
+      display: flex;
+      width: 100%;
+      gap: 12px;
+    }
+
+    .map-button-group button {
+      flex: 1;
+      padding: 16px 0;
+      font-size: 1.3rem;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      background-color: #e9ecef;
+      color: #333;
+      font-weight: bold;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .map-button-group button.active {
+      background-color: #e0a800;
+      color: #fff;
+      transform: scale(1.02);
     }
 
     .info-section {
@@ -108,7 +174,7 @@
     }
 
     .time-select-group button.active {
-      background-color: #16c239;
+      background-color: #e0a800;
       color: #fff;
       font-weight: bold;
     }
@@ -144,7 +210,7 @@
           method='post' 
           action='/호출위치선택'
           enctype='application/x-www-form-urlencoded'>
-  <div class="container">
+  <div class="container">                    
     <h1>위치 및 시간 설정</h1>
     <!-- 출발점과 도착점 지정
     1번 정류장(두 집 영영) : (3.32, 10.3)
@@ -153,7 +219,42 @@
     4번 정류장(가장멂 ㅡㅡ) : (37.4, 38.6)
     삼거리 노드 : (28.2, 36.0)
     5번 정류장(고ㅋ) : (3.44, 33.7) -->
-    <div class="map-box">지도 내 위치 선택</div>
+    
+    <!---->
+    <!-- html 추가한 부분 시작 -->
+    <div class="map-box">
+      <div class="map-header">
+        <span>출발지 선택 </span>
+        <span>도착지 선택</span>
+      </div>
+      
+      <div class="map-columns">
+        <!-- 출발지 리스트 -->
+         <div class="map-column">
+          <button type="button" class="start-btn" name="start1" id="start1" data-value="1번 정류장 (두 집 영영)">정류장1</button>
+          <button type="button" class="start-btn" name="start2" id="start2" data-value="2번 정류장 (시장)">정류장2</button>
+          <button type="button" class="start-btn" name="start3" id="start3" data-value="3번 정류장 (삼거리 맞은편)">정류장3</button>
+          <button type="button" class="start-btn" name="start4" id="start4" data-value="4번 정류장 (가장 멀리)">정류장4</button>
+          <button type="button" class="start-btn" name="start5" id="start5" data-value="5번 정류장 (고ㅋ(?))">정류장5</button>
+        </div>
+        
+        <!-- 도착지 리스트 -->
+         <div class="map-column">
+          <button type="button" class="end-btn" name="arrival1" id="arrival1" data-value="1번 정류장 (두 집 영영)">정류장1</button>
+          <button type="button" class="end-btn" name="arrival2" id="arrival2" data-value="2번 정류장 (시장)">정류장2</button>
+          <button type="button" class="end-btn" name="arrival3" id="arrival3" data-value="3번 정류장 (삼거리 맞은편)">정류장3</button>
+          <button type="button" class="end-btn" name="arrival4" id="arrival4" data-value="4번 정류장 (가장 멀리)">정류장4</button>
+          <button type="button" class="end-btn" name="arrival5" id="arrival5" data-value="5번 정류장 (고ㅋ(?))">정류장5</button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 선택된 출발지/도착지 서버로 보내기 위한 hidden -->
+     <input type="hidden" name="start" id="start">
+     <input type="hidden" name="end" id="end">
+     <!-- html 추가한 부분 끝 -->
+    <!---->
+
 
     <!-- 가장 최근 이용 내역 표시란 -->
     <div class="info-section">
@@ -206,6 +307,96 @@
     if (userId) {
       document.getElementById("user_id").value = userId;
     }
+
+
+    //
+    // JS 추가한 부분 시작
+    // 출발지 / 도착지 선택 버튼 처리
+    const startButtons = document.querySelectorAll(".start-btn");
+    const endButtons = document.querySelectorAll(".end-btn");
+    const startInput = document.getElementById("start");
+    const endInput = document.getElementById("end");
+
+    let selectedStart = null;
+    let selectedEnd = null;
+
+    startButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+
+        // 이미 선택된 출발지 재클릭 → 선택 해제
+        if (selectedStart === btn.dataset.value) {
+          btn.classList.remove("selected"); 
+          selectedStart = null;
+          startInput.value = "";
+          
+          endButton.forEach(e => {
+            e.disabled = flase;
+            e.classList.remove("disabled");
+          });
+          return;
+        }
+        
+        // 출발지 선택
+        selectedStart = btn.dataset.value;
+
+        startButtons.forEach(b => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        startInput.value = btn.dataset.value; // 서버로 보낼 출발지 값
+        
+        // 도착지에서 동일한 정류장 선택 비활성화
+        endButtons.forEach(e => {
+          if (e.dataset.value === btn.dataset.value) {
+            e.disabled = true;
+            e.classList.add("disabled");
+          } else {
+            if (selectedEnd !== e.dataset.value) {
+              e.disabled = false;
+              e.classList.remove("disabled"); 
+            } 
+          }
+        });
+      });
+    });
+
+    endButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+
+        // 이미 선택된 도착지 재클릭 → 선택 해제
+        if (selectedEnd === btn.dataset.value) {
+          btn.classList.remove("selected");
+          selectedEnd = null;
+          endInput.value = "";
+          
+          startButtons.forEach(s => {
+            s.disabled = false;
+            s.classList.remove("disabled");
+          });
+          return;
+        }
+
+    // 도착지 선택
+    selectedEnd = btn.dataset.value;
+
+    endButtons.forEach(b => b.classList.remove("selected"));
+    btn.classList.add("selected");
+    endInput.value = btn.dataset.value; // 서버로 보낼 도착지 값
+        
+    // 출발지에서 동일한 정류장 선택 비활성화
+    startButtons.forEach(s => {
+      if (s.dataset.value === btn.dataset.value) {
+        s.disabled = true;
+        s.classList.add("disabled");
+      } else {
+        if (selectedStart !== s.dataset.value) {
+          s.disabled = false;
+          s.classList.remove("disabled");
+        }
+      }
+    });
+  });
+});
+// JS 추가한 부분 끝
+//
 
 
     // 한국 시간 기준으로 날짜 보정
@@ -282,7 +473,7 @@
         const minutes = parseInt(selectedTime, 10);
 
         const now = new Date(); // 클라이언트 현재 시각
-        const arrival = new Date(now.getTime() + minutes * 60000);
+        const arrival = new Date(now.getTime() + minutes * 60000);ㅑㅑ
 
         const hh = String(arrival.getHours()).padStart(2, "0");
         const mm = String(arrival.getMinutes()).padStart(2, "0");

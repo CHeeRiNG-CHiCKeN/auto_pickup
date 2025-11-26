@@ -98,11 +98,14 @@ def location():
 @app.post("/호출위치선택")
 async def post_LocationTime(
     user_id: str = Form(...), 
+    start: str = Form(...), 
+    end: str = Form(...), 
     date: str = Form(...), 
     arrival_time: str = Form(...)
 ):
     print(f"날짜: {date}")
     print(f"시간: {arrival_time}")
+    print(f"출발, 도착: {start, end}")
 
     new_data = {
         user_id: {
@@ -125,7 +128,7 @@ async def post_LocationTime(
 
     return HTMLResponse("""
         <script>
-          alert("날짜와 시간이 저장되었습니다!");
+          alert("저장되었습니다!");
           window.location.href = "/경로및소요시간";  // 다음 페이지로
         </script>
     """)
