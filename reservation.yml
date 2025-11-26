@@ -5,5 +5,7 @@ sample:
   passengers: empty
   assist: 0
 N-30:
+  start: a
+  end: e
   date: '2025-11-26'
-  time: ''
+  time: '15:43'

@@ -105,10 +105,14 @@ async def post_LocationTime(
 ):
     print(f"날짜: {date}")
     print(f"시간: {arrival_time}")
-    print(f"출발, 도착: {start, end}")
+    print(f"출발, 도착: {start}{end}")
+
+    
 
     new_data = {
         user_id: {
+            "start": start, 
+            "end": end, 
             "date": date, 
             "time": arrival_time
         }
